@@ -1,0 +1,10 @@
+{
+  "name": "outty",
+  "version": "1.0.0",
+  "description": "Instant 8-hour shift leave time calculator",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test calculator.test.js"
+  }
+}

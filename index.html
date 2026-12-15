@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outty — 8-Hour Shift Leave Time</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <main class="shell">
+    <section class="card" aria-label="Shift Leave Calculator">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">Outty</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="clock-pill" title="Current system time">
+            <span class="clock-dot" aria-hidden="true"></span>
+            <span id="systemClock" class="tabular">--:--:--</span>
+          </div>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme"
+            title="Toggle light/dark theme">
+            <svg id="themeIconSun" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+              </path>
+            </svg>
+            <svg id="themeIconMoon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="controls-row">
+        <div class="segmented" role="tablist" aria-label="Calculation mode">
+          <button id="modeWorked" class="seg-btn active" type="button" role="tab" aria-selected="true"
+            data-mode="worked">
+            Worked So Far
+          </button>
+          <button id="modeCheckin" class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="checkin">
+            Clock-In Time
+          </button>
+        </div>
+
+        <button id="shiftBadge" class="shift-badge" type="button" aria-expanded="false" aria-controls="shiftPopover"
+          title="Click to adjust shift length">
+          Shift: <strong id="shiftLabel">8h 00m</strong>
+        </button>
+      </div>
+
+      <div id="shiftPopover" class="shift-popover hidden" role="region" aria-label="Shift duration settings">
+        <span class="shift-pop-label">Duty length</span>
+        <div class="shift-presets">
+          <button type="button" class="preset-btn" data-minutes="480">8h</button>
+          <button type="button" class="preset-btn" data-minutes="510">8h 30m</button>
+          <button type="button" class="preset-btn" data-minutes="540">9h</button>
+        </div>
+        <div class="shift-custom">
+          <input id="customShiftInput" type="text" inputmode="numeric" placeholder="08:00"
+            aria-label="Custom shift duration" />
+          <button id="applyShiftBtn" type="button" class="apply-btn">Set</button>
+        </div>
+      </div>
+
+      <div class="input-section">
+        <label id="inputLabel" for="timeInput" class="input-label">
+          Hours &amp; minutes completed
+        </label>
+        <div class="input-wrap">
+          <input id="timeInput" class="time-input tabular" type="text" inputmode="numeric" autocomplete="off"
+            autocapitalize="off" spellcheck="false" placeholder="04:59" autofocus aria-describedby="inputHint" />
+          <span id="parsedChip" class="parsed-chip hidden"></span>
+          <button id="clearBtn" class="clear-btn hidden" type="button" aria-label="Clear input" title="Clear (Esc)">
+            &times;
+          </button>
+        </div>
+        <p id="inputHint" class="input-hint">
+          Type digits like <code>0459</code> &mdash; <code>:</code> is added automatically &middot; <kbd>Esc</kbd> to
+          clear
+        </p>
+      </div>
+
+      <section id="resultPanel" class="result-panel state-idle" aria-live="polite">
+        <div id="idleView" class="state-view">
+          <p class="idle-title">Enter your completed hours above</p>
+          <p class="idle-sub">
+            Example: typing <strong>0459</strong> auto-formats to <strong>04:59</strong> (4h 59m worked so far) and adds
+            the remaining time to your system clock.
+          </p>
+        </div>
+
+        <div id="messageView" class="state-view hidden">
+          <p id="statusMessage" class="status-message"></p>
+        </div>
+
+        <div id="resultView" class="state-view hidden">
+          <div class="leave-header">
+            <span id="leaveEyebrow" class="leave-eyebrow">YOU CAN LEAVE AT</span>
+            <span id="dayBadge" class="day-badge hidden">Tomorrow</span>
+          </div>
+
+          <div class="leave-main">
+            <span id="leaveTime12" class="leave-time tabular">--:--</span>
+            <span id="leaveTime24" class="leave-24h tabular">--:--</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label" id="metricLeftLabel">Remaining</span>
+              <span class="metric-value tabular" id="remainingValue">--</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Countdown</span>
+              <span class="metric-value tabular" id="countdownValue">--:--:--</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label" id="metricWorkedLabel">Completed</span>
+              <span class="metric-value tabular" id="workedValue">--</span>
+            </div>
+          </div>
+
+          <div class="progress-wrap" aria-hidden="true">
+            <div class="progress-track">
+              <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="progressText" class="progress-text tabular">0%</span>
+          </div>
+
+          <div class="result-footer">
+            <span id="anchorNote" class="anchor-note"></span>
+            <button id="syncBtn" class="sync-btn" type="button" title="Recalculate using current system time">
+              &#8635; Sync now
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
